@@ -433,7 +433,7 @@
     <string name="settings_licenses_attributions_section_app">LISENSI APLIKASI</string>
     <string name="settings_licenses_attributions_section_data">DATA &amp; LAYANAN</string>
     <string name="settings_licenses_attributions_section_playback">LISENSI PEMUTARAN</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Kode sumber dan ketentuan lisensi tersedia di repositori proyek.</string>
     <string name="settings_licenses_attributions_nuvio_license">Dilisensikan di bawah GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1243,7 +1243,7 @@
     <string name="addon_already_installed">Addon tersebut sudah terpasang.</string>
     <string name="addon_invalid_url">Masukkan URL addon yang valid</string>
     <string name="addon_load_manifest_failed">Tidak dapat memuat manifes</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Penghapusan akun gagal</string>
     <string name="auth_sign_in_failed">Masuk gagal</string>
     <string name="auth_sign_out_failed">Keluar gagal</string>
