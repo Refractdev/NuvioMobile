@@ -582,7 +582,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Wordt gebruikt om achtergronden te vervagen. Gemaakt door Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Uitgebracht onder de Apache-licentie, versie 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Broncode en licentievoorwaarden zijn beschikbaar in de projectrepository.</string>
     <string name="settings_licenses_attributions_nuvio_license">Uitgebracht onder de GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1769,7 +1769,7 @@
     <string name="addon_already_installed">Die add-on is al geïnstalleerd.</string>
     <string name="addon_invalid_url">Voer een geldige add-on-URL in</string>
     <string name="addon_load_manifest_failed">Kan manifest niet laden</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Verwijderen van account mislukt</string>
     <string name="auth_sign_in_failed">Inloggen mislukt</string>
     <string name="auth_sign_out_failed">Uitloggen mislukt</string>

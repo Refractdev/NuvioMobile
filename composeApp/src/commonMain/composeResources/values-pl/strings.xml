@@ -437,7 +437,7 @@
     <string name="settings_licenses_attributions_section_app">LICENCJA APLIKACJI</string>
     <string name="settings_licenses_attributions_section_data">DANE I USŁUGI</string>
     <string name="settings_licenses_attributions_section_playback">LICENCJA ODTWARZANIA</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Kod źródłowy i warunki licencji są dostępne w repozytorium projektu.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licencjonowany na podstawie GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1313,7 +1313,7 @@
     <string name="addon_already_installed">Ten dodatek jest już zainstalowany.</string>
     <string name="addon_invalid_url">Wprowadź prawidłowy URL dodatku</string>
     <string name="addon_load_manifest_failed">Nie można załadować manifestu</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Usunięcie konta nie powiodło się</string>
     <string name="auth_sign_in_failed">Logowanie nie powiodło się</string>
     <string name="auth_sign_out_failed">Wylogowanie nie powiodło się</string>
