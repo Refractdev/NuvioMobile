@@ -574,7 +574,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Koristi se za efekte zamućenja pozadine. Autor: Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licencirano pod licencom Apache License, verzija 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Izvorni kôd i uvjeti licenciranja dostupni su u repozitoriju projekta.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licencirano pod licencom GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1742,7 +1742,7 @@
     <string name="addon_already_installed">Taj je dodatak već instaliran.</string>
     <string name="addon_invalid_url">Unesite valjani URL dodatka</string>
     <string name="addon_load_manifest_failed">Nije uspjelo učitavanje manifesta</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Brisanje računa nije uspjelo</string>
     <string name="auth_sign_in_failed">Prijava nije uspjela</string>
     <string name="auth_sign_out_failed">Odjava nije uspjela</string>

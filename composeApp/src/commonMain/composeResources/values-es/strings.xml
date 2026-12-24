@@ -578,7 +578,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Se utiliza para los efectos de desenfoque de fondo. Creado por Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licenciado bajo la Licencia Apache, Versión 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio móvil</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">El código fuente y los términos de la licencia están disponibles en el repositorio del proyecto.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licenciado bajo la Licencia Pública General GNU v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">La base de datos de películas (TMDB)</string>
@@ -1755,7 +1755,7 @@
     <string name="addon_already_installed">Ese complemento ya está instalado.</string>
     <string name="addon_invalid_url">Introduce una URL de complemento válida</string>
     <string name="addon_load_manifest_failed">No se pudo cargar el manifiesto</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">No se pudo eliminar la cuenta</string>
     <string name="auth_sign_in_failed">Error al iniciar sesión</string>
     <string name="auth_sign_out_failed">Error al cerrar sesión</string>
