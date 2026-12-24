@@ -458,7 +458,7 @@
     <string name="settings_licenses_attributions_section_app">LICENCIA APLIKÁCIE</string>
     <string name="settings_licenses_attributions_section_data">DÁTA A SLUŽBY</string>
     <string name="settings_licenses_attributions_section_playback">LICENCIA PREHRÁVANIA</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Zdrojový kód a licenčné podmienky sú dostupné v repozitári projektu.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licencované pod GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1326,7 +1326,7 @@
     <string name="addon_already_installed">Tento doplnok je už nainštalovaný.</string>
     <string name="addon_invalid_url">Zadajte platnú URL doplnku</string>
     <string name="addon_load_manifest_failed">Nepodarilo sa načítať manifest</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Odstránenie účtu zlyhalo</string>
     <string name="auth_sign_in_failed">Prihlásenie zlyhalo</string>
     <string name="auth_sign_out_failed">Odhlásenie zlyhalo</string>
