@@ -483,7 +483,7 @@
     <string name="settings_licenses_attributions_section_app">LICENȚĂ APLICAȚIE</string>
     <string name="settings_licenses_attributions_section_data">DATE ȘI SERVICII</string>
     <string name="settings_licenses_attributions_section_playback">LICENȚĂ REDARE</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Codul sursă și termenii licenței sunt disponibili în depozitul proiectului.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licențiat sub GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1375,7 +1375,7 @@
     <string name="addon_already_installed">Această extensie este deja instalată.</string>
     <string name="addon_invalid_url">Introdu un URL valid pentru extensie</string>
     <string name="addon_load_manifest_failed">Nu s-a putut încărca manifestul</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Ștergerea contului a eșuat</string>
     <string name="auth_sign_in_failed">Autentificarea a eșuat</string>
     <string name="auth_sign_out_failed">Deconectarea a eșuat</string>

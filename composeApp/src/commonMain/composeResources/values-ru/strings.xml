@@ -588,7 +588,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Используется для эффектов размытия фона. Автор: Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Распространяется по лицензии Apache License, Version 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Исходный код и условия лицензии доступны в репозитории проекта.</string>
     <string name="settings_licenses_attributions_nuvio_license">Распространяется по лицензии GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1840,7 +1840,7 @@
     <string name="addon_already_installed">Этот аддон уже установлен.</string>
     <string name="addon_invalid_url">Введите корректный URL аддона</string>
     <string name="addon_load_manifest_failed">Не удалось загрузить манифест</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Не удалось удалить аккаунт</string>
     <string name="auth_sign_in_failed">Не удалось войти в аккаунт</string>
     <string name="auth_sign_out_failed">Не удалось выйти из аккаунта</string>
