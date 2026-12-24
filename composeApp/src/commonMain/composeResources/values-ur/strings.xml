@@ -574,7 +574,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">پس منظر کے blur effects کے لیے استعمال ہوتا ہے۔ Chris Banes نے بنایا۔</string>
     <string name="settings_licenses_attributions_haze_license">Apache License، Version 2.0 کے تحت لائسنس یافتہ۔</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">سورس کوڈ اور لائسنس کی شرائط project repository میں دستیاب ہیں۔</string>
     <string name="settings_licenses_attributions_nuvio_license">GNU General Public License v3.0 کے تحت لائسنس یافتہ۔</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1687,7 +1687,7 @@
     <string name="addon_already_installed">یہ Addon پہلے سے انسٹال ہے۔</string>
     <string name="addon_invalid_url">درست Addon URL درج کریں</string>
     <string name="addon_load_manifest_failed">Manifest لوڈ نہیں ہو سکا</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">اکاؤنٹ حذف نہیں ہو سکا</string>
     <string name="auth_sign_in_failed">سائن اِن ناکام رہا</string>
     <string name="auth_sign_out_failed">سائن آؤٹ ناکام رہا</string>
