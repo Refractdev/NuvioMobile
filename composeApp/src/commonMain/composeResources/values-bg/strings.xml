@@ -612,7 +612,7 @@
     <string name="settings_licenses_attributions_section_app">ЛИЦЕНЗ НА ПРИЛОЖЕНИЕТО</string>
     <string name="settings_licenses_attributions_section_data">ДАННИ И УСЛУГИ</string>
     <string name="settings_licenses_attributions_section_playback">ЛИЦЕНЗ ЗА ВЪЗПРОИЗВЕЖДАНЕ</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Изходният код и условията на лиценза са достъпни в хранилището на проекта.</string>
     <string name="settings_licenses_attributions_nuvio_license">Лицензиран под GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1745,7 +1745,7 @@
     <string name="addon_already_installed">Тази добавка вече е инсталирана.</string>
     <string name="addon_invalid_url">Въведете валиден URL на добавка</string>
     <string name="addon_load_manifest_failed">Манифестът не можа да се зареди</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">Изтриването на акаунта не бе успешно</string>
     <string name="auth_sign_in_failed">Влизането не бе успешно</string>
     <string name="auth_sign_out_failed">Излизането не бе успешно</string>

@@ -586,7 +586,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">用於背景模糊效果。由 Chris Banes 製作。</string>
     <string name="settings_licenses_attributions_haze_license">依 Apache License, Version 2.0 授權。</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Reelo Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">原始碼與授權條款可在專案儲存庫中取得。</string>
     <string name="settings_licenses_attributions_nuvio_license">依 GNU General Public License v3.0 授權。</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1825,7 +1825,7 @@
     <string name="addon_already_installed">該附加元件已安裝。</string>
     <string name="addon_invalid_url">請輸入有效的附加元件 URL</string>
     <string name="addon_load_manifest_failed">無法載入 manifest</string>
-    <string name="app_brand_name">Nuvio</string>
+    <string name="app_brand_name">Reelo</string>
     <string name="auth_account_deletion_failed">帳戶刪除失敗</string>
     <string name="auth_sign_in_failed">登入失敗</string>
     <string name="auth_sign_out_failed">登出失敗</string>
