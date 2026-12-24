@@ -29,6 +29,7 @@ if [[ ! "${version}" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]; then
 fi
 
 cd "${repository_root}"
+swift scripts/generate-reelo-app-icons.swift "${repository_root}/iosApp/iosApp/Assets.xcassets"
 build_environment=(
     env
     NUVIO_IOS_DISTRIBUTION=full
@@ -99,13 +100,13 @@ fi
 
 mkdir -p "${output_directory}"
 output_directory="$(cd "${output_directory}" && pwd -P)"
-package_root="$(mktemp -d "${TMPDIR:-/tmp}/nuvio-ios-ipa.XXXXXX")"
+package_root="$(mktemp -d "${TMPDIR:-/tmp}/reelo-ios-ipa.XXXXXX")"
 trap 'rm -rf "${package_root}"' EXIT
 mkdir -p "${package_root}/Payload"
 ditto "${app_path}" "${package_root}/Payload/Nuvio.app"
 
-ipa_path="${output_directory}/nuvio-${version}-full-${configuration_slug}.ipa"
-temporary_ipa="${package_root}/nuvio-${version}-full-${configuration_slug}.ipa"
+ipa_path="${output_directory}/reelo-${version}-full-${configuration_slug}.ipa"
+temporary_ipa="${package_root}/reelo-${version}-full-${configuration_slug}.ipa"
 (
     cd "${package_root}"
     /usr/bin/zip -qry "${temporary_ipa}" Payload

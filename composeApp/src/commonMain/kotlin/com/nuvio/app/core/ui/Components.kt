@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import com.nuvio.app.isIos
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -318,9 +319,9 @@ fun NuvioPrimaryButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(NuvioTokens.Space.s48 + NuvioTokens.Space.s4),
+            .height(if (isIos) 52.dp else NuvioTokens.Space.s48 + NuvioTokens.Space.s4),
         enabled = enabled,
-        shape = tokens.shapes.button,
+        shape = if (isIos) RoundedCornerShape(14.dp) else tokens.shapes.button,
         colors = ButtonDefaults.buttonColors(
             containerColor = tokens.colors.accent,
             contentColor = tokens.colors.onAccent,
@@ -348,7 +349,7 @@ fun NuvioInputField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.nuvio.shapes.compactCard,
+    shape: Shape = if (isIos) RoundedCornerShape(14.dp) else MaterialTheme.nuvio.shapes.compactCard,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     trailingContent: (@Composable (() -> Unit))? = null,
 ) {
@@ -369,8 +370,8 @@ fun NuvioInputField(
         textStyle = textStyle.copy(color = tokens.colors.textPrimary),
         trailingIcon = trailingContent,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = tokens.colors.borderFocus,
-            unfocusedBorderColor = tokens.colors.borderDefault,
+            focusedBorderColor = if (isIos) Color.Transparent else tokens.colors.borderFocus,
+            unfocusedBorderColor = if (isIos) Color.Transparent else tokens.colors.borderDefault,
             focusedContainerColor = tokens.colors.surfaceCard,
             unfocusedContainerColor = tokens.colors.surfaceCard,
             cursorColor = tokens.colors.accent,

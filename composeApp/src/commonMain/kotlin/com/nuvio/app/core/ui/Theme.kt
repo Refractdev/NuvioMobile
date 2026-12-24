@@ -1,5 +1,6 @@
 package com.nuvio.app.core.ui
 
+import com.nuvio.app.isIos
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
@@ -67,55 +68,59 @@ private val JetBrainsSans: FontFamily
         Font(Res.font.jetbrains_sans_regular, FontWeight.Normal, FontStyle.Normal),
     )
 
+private val AppFontFamily: FontFamily
+    @Composable
+    get() = if (isIos) FontFamily.Default else JetBrainsSans
+
 private val NuvioTypography: Typography
     @Composable
     get() = Typography(
         displayLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.pageDisplay,
             lineHeight = NuvioTokens.LineHeight.pageDisplay,
             fontWeight = FontWeight.Bold,
             letterSpacing = NuvioTokens.LetterSpacing.pageDisplay,
         ),
         headlineLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.headline,
             lineHeight = NuvioTokens.LineHeight.headline,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = NuvioTokens.LetterSpacing.headline,
         ),
         titleLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.titleSm,
             lineHeight = NuvioTokens.LineHeight.materialTitleLarge,
             fontWeight = FontWeight.SemiBold,
         ),
         titleMedium = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.bodyLg,
             lineHeight = NuvioTokens.LineHeight.bodyMd,
             fontWeight = FontWeight.SemiBold,
         ),
         bodyLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.bodyApp,
             lineHeight = NuvioTokens.LineHeight.bodyApp,
             fontWeight = FontWeight.Normal,
         ),
         bodyMedium = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.bodyMd,
             lineHeight = NuvioTokens.LineHeight.bodyMd,
             fontWeight = FontWeight.Normal,
         ),
         labelLarge = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.bodyMd,
             lineHeight = NuvioTokens.LineHeight.bodySm,
             fontWeight = FontWeight.SemiBold,
         ),
         labelMedium = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.labelSm,
             lineHeight = NuvioTokens.LineHeight.labelXs,
             fontWeight = FontWeight.SemiBold,
@@ -127,61 +132,61 @@ private val NuvioTypeTokens: NuvioTypeScale
     @Composable
     get() = NuvioTypeScale(
         labelXs = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.labelXs,
             lineHeight = NuvioTokens.LineHeight.labelXs,
             fontWeight = FontWeight.SemiBold,
         ),
         labelSm = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.labelSm,
             lineHeight = NuvioTokens.LineHeight.labelSm,
             fontWeight = FontWeight.SemiBold,
         ),
         bodySm = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.bodySm,
             lineHeight = NuvioTokens.LineHeight.bodySm,
             fontWeight = FontWeight.Normal,
         ),
         bodyMd = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.bodyMd,
             lineHeight = NuvioTokens.LineHeight.bodyMd,
             fontWeight = FontWeight.Normal,
         ),
         bodyLg = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.bodyLg,
             lineHeight = NuvioTokens.LineHeight.bodyLg,
             fontWeight = FontWeight.Normal,
         ),
         titleSm = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.titleSm,
             lineHeight = NuvioTokens.LineHeight.titleSm,
             fontWeight = FontWeight.SemiBold,
         ),
         titleMd = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.titleMd,
             lineHeight = NuvioTokens.LineHeight.titleMd,
             fontWeight = FontWeight.SemiBold,
         ),
         titleLg = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.titleLg,
             lineHeight = NuvioTokens.LineHeight.titleLg,
             fontWeight = FontWeight.SemiBold,
         ),
         displaySm = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.displaySm,
             lineHeight = NuvioTokens.LineHeight.displaySm,
             fontWeight = FontWeight.Bold,
         ),
         displayMd = TextStyle(
-            fontFamily = JetBrainsSans,
+            fontFamily = AppFontFamily,
             fontSize = NuvioTokens.Type.displayMd,
             lineHeight = NuvioTokens.LineHeight.displayMd,
             fontWeight = FontWeight.Bold,
@@ -210,7 +215,7 @@ fun NuvioTheme(
     CompositionLocalProvider(
         LocalDensity provides Density(
             density = density.density,
-            fontScale = 1f,
+            fontScale = if (isIos) density.fontScale else 1f,
         ),
         LocalNuvioThemeTokens provides tokens,
         LocalNuvioTypeScale provides NuvioTypeTokens,

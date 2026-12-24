@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home.components
 
+import com.nuvio.app.isIos
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -82,6 +83,7 @@ private const val HERO_SWIPE_THRESHOLD_FRACTION = 0.16f
 private const val HERO_SWIPE_VELOCITY_THRESHOLD = 300f
 private const val HERO_AUTO_SCROLL_INTERVAL_MS = 8_000L
 private const val MOBILE_HERO_VIEWPORT_RATIO = 0.82f
+private const val IOS_MOBILE_HERO_VIEWPORT_RATIO = 0.72f
 private const val MOBILE_HERO_MIN_HEIGHT_DP = 360f
 private const val MOBILE_HERO_MAX_HEIGHT_DP = 760f
 
@@ -524,7 +526,8 @@ private fun mobileHeroHeight(
     viewportHeightDp: Float?,
     mobileBelowSectionHeightHintDp: Float?,
 ): Dp {
-    val viewportDrivenHeight = viewportHeightDp?.let { (it * MOBILE_HERO_VIEWPORT_RATIO).dp }
+    val viewportRatio = if (isIos) IOS_MOBILE_HERO_VIEWPORT_RATIO else MOBILE_HERO_VIEWPORT_RATIO
+    val viewportDrivenHeight = viewportHeightDp?.let { (it * viewportRatio).dp }
     val widthFallbackHeight = (maxWidthDp * 1.16f).dp
     val baseHeight = if (mobileBelowSectionHeightHintDp == null) {
         viewportDrivenHeight?.coerceAtMost(widthFallbackHeight) ?: widthFallbackHeight

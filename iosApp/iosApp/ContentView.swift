@@ -364,38 +364,19 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
         }
     }
 
-    var iconAssetName: String {
+    func systemImage(selected: Bool) -> String {
         switch self {
-        case .home: return "NuvioTabHome"
-        case .search: return "NuvioTabSearch"
-        case .library: return "NuvioTabLibrary"
-        case .settings: return "NuvioTabProfile"
-        }
-    }
-
-    var fallbackSystemImage: String {
-        switch self {
-        case .home: return "house.fill"
+        case .home: return selected ? "house.fill" : "house"
         case .search: return "magnifyingglass"
-        case .library: return "rectangle.stack.fill"
-        case .settings: return "person.crop.circle.fill"
+        case .library: return selected ? "bookmark.fill" : "bookmark"
+        case .settings: return selected ? "person.crop.circle.fill" : "person.crop.circle"
         }
     }
 }
 
 private enum NuvioNativeTabIcon {
-    private static let legacyStaticIconSize = CGSize(width: 25, height: 25)
-
-    static func image(for tab: NuvioAppTab) -> UIImage {
-        if let asset = UIImage(named: tab.iconAssetName) {
-            return UIGraphicsImageRenderer(size: legacyStaticIconSize).image { _ in
-                asset
-                    .withRenderingMode(.alwaysOriginal)
-                    .draw(in: CGRect(origin: .zero, size: legacyStaticIconSize))
-            }.withRenderingMode(.alwaysTemplate)
-        }
-
-        return (UIImage(systemName: tab.fallbackSystemImage) ?? UIImage())
+    static func image(for tab: NuvioAppTab, selected: Bool) -> UIImage {
+        (UIImage(systemName: tab.systemImage(selected: selected)) ?? UIImage())
             .withRenderingMode(.alwaysTemplate)
     }
 
@@ -408,7 +389,7 @@ private enum NuvioNativeTabIcon {
         accent: UIColor
     ) -> UIImage {
         guard name != nil || avatarColor != nil || avatarImage != nil else {
-            return image(for: .settings)
+            return image(for: .settings, selected: selected)
         }
 
         let size = CGSize(width: 28, height: 28)
@@ -444,7 +425,7 @@ private enum NuvioNativeTabIcon {
                     withAttributes: attributes
                 )
             } else {
-                image(for: .settings)
+                image(for: .settings, selected: selected)
                     .withTintColor(baseColor, renderingMode: .alwaysOriginal)
                     .draw(in: rect.insetBy(dx: 5.5, dy: 5.5))
             }
@@ -519,7 +500,7 @@ final class NativeTabIconStore: ObservableObject {
 
     func image(for tab: NuvioAppTab, selected: Bool) -> UIImage {
         guard tab == .settings else {
-            return NuvioNativeTabIcon.image(for: tab)
+            return NuvioNativeTabIcon.image(for: tab, selected: selected)
         }
 
         let defaults = UserDefaults.standard
@@ -958,6 +939,74 @@ struct TabContentView: View {
                 : Visibility.hidden,
             for: .tabBar
         )
+        .overlay(alignment: .top) {
+            if tab == .home && coordinator.path.isEmpty {
+                ReeloHomeChrome(
+                    searchTitle: appCoordinator.title(for: .search),
+                    profileTitle: appCoordinator.title(for: .settings),
+                    onSearch: { appCoordinator.activateTab(named: "Search") },
+                    onProfile: { appCoordinator.activateTab(named: "Settings") }
+                )
+            }
+        }
+    }
+}
+
+@available(iOS 16.0, *)
+private struct ReeloHomeChrome: View {
+    let searchTitle: String
+    let profileTitle: String
+    let onSearch: () -> Void
+    let onProfile: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 9) {
+                Text("R")
+                    .font(.system(size: 19, weight: .black))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color(red: 0.87, green: 0.23, blue: 0.29), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+                Text("Reelo")
+                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .tracking(-0.45)
+                    .foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
+            }
+
+            Spacer(minLength: 12)
+
+            Button(action: onSearch) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 17, weight: .semibold))
+                    .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(searchTitle)
+
+            Button(action: onProfile) {
+                Image(systemName: "person.crop.circle")
+                    .font(.system(size: 19, weight: .medium))
+                    .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(profileTitle)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 20)
+        .padding(.top, 5)
+        .padding(.bottom, 5)
+        .background {
+            LinearGradient(
+                colors: [Color(uiColor: nuvioBackgroundColor).opacity(0.76), .clear],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .top)
+        }
     }
 }
 

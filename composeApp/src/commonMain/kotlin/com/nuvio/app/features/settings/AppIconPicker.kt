@@ -1,6 +1,7 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +50,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.nuvio.app.isIos
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.NuvioModalBottomSheet
 import com.nuvio.app.core.ui.NuvioStatusModal
@@ -324,17 +330,52 @@ internal fun AppIconThumbnail(
     cornerRadius: Dp = 18.dp,
 ) {
     val tokens = MaterialTheme.nuvio
-    Image(
-        painter = painterResource(icon.previewResource),
-        contentDescription = contentDescription,
-        modifier = modifier
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(cornerRadius))
-            .border(
-                width = tokens.borders.hairline,
-                color = tokens.colors.borderSubtle,
-                shape = RoundedCornerShape(cornerRadius),
-            ),
-        contentScale = ContentScale.Fit,
-    )
+    val accent = when (icon) {
+        AppIconOption.ORIGINAL -> Color(0xFFDE3C49)
+        AppIconOption.GOLD -> Color(0xFFDBA846)
+        AppIconOption.ARCTIC_BLUE -> Color(0xFF47A6DB)
+        AppIconOption.EMERALD -> Color(0xFF3DAE7B)
+        AppIconOption.ROSE_GOLD -> Color(0xFFD17A8C)
+        AppIconOption.COPPER -> Color(0xFFC26E45)
+        AppIconOption.GRAPHITE -> Color(0xFFC2C5CA)
+    }
+    if (isIos) {
+        Box(
+            modifier = modifier
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(cornerRadius))
+                .background(Color(0xFF0E0F12))
+                .border(
+                    width = tokens.borders.hairline,
+                    color = tokens.colors.borderSubtle,
+                    shape = RoundedCornerShape(cornerRadius),
+                )
+                .clearAndSetSemantics {
+                    contentDescription?.let { this.contentDescription = it }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "R",
+                color = accent,
+                fontSize = 54.sp,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center,
+            )
+        }
+    } else {
+        Image(
+            painter = painterResource(icon.previewResource),
+            contentDescription = contentDescription,
+            modifier = modifier
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(cornerRadius))
+                .border(
+                    width = tokens.borders.hairline,
+                    color = tokens.colors.borderSubtle,
+                    shape = RoundedCornerShape(cornerRadius),
+                ),
+            contentScale = ContentScale.Fit,
+        )
+    }
 }
