@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.isIos
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -20,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -159,6 +162,7 @@ fun DetailActionButtons(
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                         pinnedAction.onClick()
                     },
+                    onLongClick = pinnedAction.onLongClick,
                 )
             }
 
@@ -258,6 +262,13 @@ fun DetailActions(
     onSaveClick: () -> Unit,
     onSaveLongClick: (() -> Unit)?,
 ) {
+    val savedAction = DetailSecondaryAction(
+        label = stringResource(if (isSaved) Res.string.hero_remove_from_library else Res.string.hero_add_to_library),
+        icon = if (isSaved) Icons.Default.Check else Icons.Default.Add,
+        isActive = isSaved,
+        onClick = onSaveClick,
+        onLongClick = onSaveLongClick,
+    )
     val shuffleAction = onShuffleClick?.let { onClick ->
         DetailSecondaryAction(
             label = stringResource(if (shuffleEnabled) Res.string.shuffle_stop else Res.string.random_episode_title),
@@ -269,9 +280,9 @@ fun DetailActions(
     DetailActionButtons(
         playLabel = if (playEnabled) playLabel else stringResource(Res.string.playback_unavailable),
         playEnabled = playEnabled,
-        pinnedAction = shuffleAction?.takeIf { shuffleEnabled },
+        pinnedAction = if (isIos && !isTablet) savedAction else shuffleAction?.takeIf { shuffleEnabled },
         secondaryActions = buildList {
-            if (!shuffleEnabled) shuffleAction?.let(::add)
+            if (!shuffleEnabled || (isIos && !isTablet)) shuffleAction?.let(::add)
             add(
                 DetailSecondaryAction(
                     label = stringResource(if (isWatched) Res.string.hero_mark_unwatched else Res.string.hero_mark_watched),
@@ -280,7 +291,7 @@ fun DetailActions(
                     onClick = onWatchedClick,
                 ),
             )
-            add(
+            if (!isIos || isTablet) add(
                 DetailSecondaryAction(
                     label = stringResource(if (isSaved) Res.string.hero_remove_from_library else Res.string.hero_add_to_library),
                     icon = if (isSaved) Icons.Default.Bookmark else Icons.Default.Add,

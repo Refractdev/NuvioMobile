@@ -1,5 +1,7 @@
 package com.nuvio.app.features.home.components
 
+import com.nuvio.app.isIos
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,6 +55,24 @@ internal fun HomeHeroMetaRows(
     val genre = item.genres.firstOrNull()?.takeIf { it.isNotBlank() }
     val runtime = formatRuntimeForDisplay(item.runtime)?.takeIf { it.isNotBlank() }
     val release = item.releaseInfo?.takeIf { it.isNotBlank() }?.let(::formatReleaseDateForDisplay)
+    if (isIos && !isTablet) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HeroMetaText(text = typeLabel)
+            genre?.let {
+                HeroMetaDot()
+                HeroMetaText(text = it, modifier = Modifier.weight(1f, fill = false))
+            }
+            release?.let {
+                HeroMetaDot()
+                HeroMetaText(text = it)
+            }
+        }
+        return
+    }
     val status = item.status?.trim()?.takeIf { it.isNotBlank() }
         ?.let { localizedMediaStatusLabel(it, isSeries).uppercase() }
     val badges = listOfNotNull(item.ageRating?.trim()?.takeIf { it.isNotBlank() }, status)

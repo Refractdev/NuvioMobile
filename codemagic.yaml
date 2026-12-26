@@ -1,0 +1,28 @@
+workflows:
+  nuvio-ios-unsigned:
+    name: Nuvio iOS — IPA de teste sem assinatura
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    environment:
+      xcode: latest
+      java: 17
+      vars:
+        IOS_CONFIGURATION: Release
+        NUVIO_GRADLE_JVMARGS: "-Xmx4608M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
+        NUVIO_KOTLIN_NATIVE_JVMARGS: "-Xmx4608M"
+    scripts:
+      - name: Verificar Xcode
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+      - name: Preparar dependências iOS
+        script: |
+          set -euo pipefail
+          ./scripts/prepare-ios-dependencies.sh
+      - name: Compilar e empacotar IPA
+        script: |
+          set -euo pipefail
+          ./scripts/build-ios-ipa.sh
+    artifacts:
+      - build/ios-ipa/*.ipa

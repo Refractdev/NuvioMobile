@@ -942,9 +942,8 @@ struct TabContentView: View {
         .overlay(alignment: .top) {
             if tab == .home && coordinator.path.isEmpty {
                 ReeloHomeChrome(
-                    searchTitle: appCoordinator.title(for: .search),
+                    homeTitle: appCoordinator.title(for: .home),
                     profileTitle: appCoordinator.title(for: .settings),
-                    onSearch: { appCoordinator.activateTab(named: "Search") },
                     onProfile: { appCoordinator.activateTab(named: "Settings") }
                 )
             }
@@ -954,58 +953,32 @@ struct TabContentView: View {
 
 @available(iOS 16.0, *)
 private struct ReeloHomeChrome: View {
-    let searchTitle: String
+    let homeTitle: String
     let profileTitle: String
-    let onSearch: () -> Void
     let onProfile: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 9) {
-                Text("R")
-                    .font(.system(size: 19, weight: .black))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(Color(red: 0.87, green: 0.23, blue: 0.29), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityHidden(true)
-                Text("Reelo")
-                    .font(.system(.title3, design: .rounded).weight(.bold))
-                    .tracking(-0.45)
-                    .foregroundStyle(.white)
-                    .accessibilityAddTraits(.isHeader)
-            }
-
+        HStack {
+            Text(homeTitle)
+                .font(.system(.largeTitle, design: .default).weight(.bold))
+                .foregroundStyle(.white)
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 12)
-
-            Button(action: onSearch) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 17, weight: .semibold))
-                    .frame(width: 44, height: 44)
-                    .background(.ultraThinMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(searchTitle)
-
             Button(action: onProfile) {
-                Image(systemName: "person.crop.circle")
-                    .font(.system(size: 19, weight: .medium))
+                Image(systemName: "person.crop.circle.fill")
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(profileTitle)
         }
-        .foregroundStyle(.white)
         .padding(.horizontal, 20)
-        .padding(.top, 5)
-        .padding(.bottom, 5)
+        .padding(.vertical, 5)
         .background {
-            LinearGradient(
-                colors: [Color(uiColor: nuvioBackgroundColor).opacity(0.76), .clear],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .top)
+            LinearGradient(colors: [.black.opacity(0.5), .clear], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top)
         }
     }
 }
