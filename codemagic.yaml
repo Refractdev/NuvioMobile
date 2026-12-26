@@ -8,8 +8,9 @@ workflows:
       java: 17
       vars:
         IOS_CONFIGURATION: Release
-        NUVIO_GRADLE_JVMARGS: "-Xmx4608M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
+        NUVIO_GRADLE_JVMARGS: "-Xmx5632M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
         NUVIO_KOTLIN_NATIVE_JVMARGS: "-Xmx4608M"
+        KOTLIN_DAEMON_JVMARGS: "-Xmx2048M"
     pre_clone_scripts:
       - name: Selecionar submódulo necessário para iOS
         script: |

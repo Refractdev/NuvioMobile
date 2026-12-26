@@ -37,7 +37,13 @@ build_environment=(
     SWIFTPM_MODULECACHE_OVERRIDE="${swiftpm_module_cache}"
 )
 if [[ -n "${NUVIO_GRADLE_JVMARGS:-}" ]]; then
-    build_environment+=("ORG_GRADLE_PROJECT_org.gradle.jvmargs=${NUVIO_GRADLE_JVMARGS}")
+    # org.gradle.jvmargs configures the Gradle daemon itself; it is not a
+    # project property. A system property also overrides runner-level defaults.
+    if [[ "${NUVIO_GRADLE_JVMARGS}" == *'"'* || "${NUVIO_GRADLE_JVMARGS}" == *$'\n'* ]]; then
+        echo "NUVIO_GRADLE_JVMARGS must not contain quotes or newlines." >&2
+        exit 1
+    fi
+    build_environment+=("GRADLE_OPTS=${GRADLE_OPTS:-} \"-Dorg.gradle.jvmargs=${NUVIO_GRADLE_JVMARGS}\"")
 fi
 if [[ -n "${NUVIO_KOTLIN_NATIVE_JVMARGS:-}" ]]; then
     build_environment+=("ORG_GRADLE_PROJECT_kotlin.native.jvmArgs=${NUVIO_KOTLIN_NATIVE_JVMARGS}")
