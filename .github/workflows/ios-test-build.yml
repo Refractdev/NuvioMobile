@@ -35,15 +35,14 @@ concurrency:
 jobs:
   build:
     name: Build unsigned Reelo IPA
-    runs-on: xcode-27
-    timeout-minutes: 75
+    runs-on: macos-26-intel
+    timeout-minutes: 120
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       GRADLE_OPTS: -Dfile.encoding=UTF-8
       IOS_CONFIGURATION: ${{ inputs.configuration || 'Release' }}
       KOTLIN_DAEMON_JVMARGS: -Xmx2048M
-      NUVIO_GRADLE_JVMARGS: -Xmx4608M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M
-      NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx4608M
+      NUVIO_GRADLE_JVMARGS: -Xmx8192M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024M
+      NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx8192M
       RELEASE_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
 
     steps:
@@ -81,6 +80,9 @@ jobs:
       - name: Prepare iOS dependencies
         run: ./scripts/prepare-ios-dependencies.sh
 
+      - name: Prepare Gradle local configuration
+        run: test -f local.properties || touch local.properties
+
       - name: Build unsigned full ${{ inputs.configuration }} IPA
         run: |
           (
@@ -94,7 +96,7 @@ jobs:
           ) &
           monitor_pid=$!
           trap 'kill "${monitor_pid}" 2>/dev/null || true' EXIT
-          ./scripts/build-ios-ipa.sh
+          bash ./scripts/build-ios-ipa.sh
 
       - name: Summarize IPA
         run: |
