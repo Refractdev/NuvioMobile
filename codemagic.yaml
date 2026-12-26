@@ -7,7 +7,10 @@ workflows:
       xcode: latest
       java: 17
       vars:
-        IOS_CONFIGURATION: Release
+        # This workflow produces a sideloaded test IPA. Kotlin/Native release
+        # LTO exhausts the available compiler heap on the free M2 runner;
+        # Debug avoids that release-only optimization during development.
+        IOS_CONFIGURATION: Debug
         NUVIO_GRADLE_JVMARGS: "-Xmx5632M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
         NUVIO_KOTLIN_NATIVE_JVMARGS: "-Xmx4608M"
         KOTLIN_DAEMON_JVMARGS: "-Xmx2048M"
