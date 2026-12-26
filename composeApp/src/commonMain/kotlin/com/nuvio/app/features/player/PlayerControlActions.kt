@@ -1,5 +1,8 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.isIos
+
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -21,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.Toc
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Info
@@ -70,6 +74,15 @@ internal fun PlayerToolbar(
     onSwitchEngineClick: (() -> Unit)? = null,
 ) {
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (isIos) {
+            Box(modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.14f))) {
+                PlayerAction(
+                    description = stringResource(Res.string.compose_player_close),
+                    icon = Icons.Rounded.Close,
+                    onClick = onBack,
+                )
+            }
+        }
         Spacer(Modifier.weight(1f))
         if (onSwitchEngineClick != null) {
             PlayerAction(
@@ -93,7 +106,7 @@ internal fun PlayerToolbar(
             icon = if (isLocked) Icons.Rounded.LockOpen else Icons.Rounded.Lock,
             onClick = onLockToggle,
         )
-        NuvioBackButton(
+        if (!isIos) NuvioBackButton(
             onClick = onBack,
             containerColor = Color.Transparent,
             contentColor = Color.White,

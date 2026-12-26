@@ -934,7 +934,8 @@ struct TabContentView: View {
         // stack. Applying it here keeps the authentication/profile gate truly
         // full-screen on iOS 26, where a modifier on TabView itself is ignored.
         .toolbar(
-            usesNativeTabBar && appCoordinator.isMainContentVisible && coordinator.path.isEmpty
+            usesNativeTabBar && appCoordinator.isMainContentVisible &&
+                (coordinator.path.isEmpty || coordinator.path.last?.route is DetailRoute)
                 ? Visibility.visible
                 : Visibility.hidden,
             for: .tabBar
@@ -1079,7 +1080,7 @@ private struct DetailDestinationView: View {
                 }
             }
         }
-        .toolbar(.hidden, for: .tabBar)
+        .toolbar(wrapper.route is DetailRoute ? Visibility.visible : Visibility.hidden, for: .tabBar)
         .toolbar(
             hidesNativeNavigationBar ? Visibility.hidden : Visibility.visible,
             for: .navigationBar

@@ -1438,7 +1438,9 @@ fun MetaDetailsScreen(
                                     )
 
                                     item(key = "detail-bottom-spacer") {
-                                        Spacer(modifier = Modifier.height(nuvioSafeBottomPadding(32.dp)))
+                                        Spacer(modifier = Modifier.height(nuvioSafeBottomPadding(
+                                            if (isIos && LocalUseNativeNavigation.current) 100.dp else 32.dp,
+                                        )))
                                     }
                                 }
                             }
