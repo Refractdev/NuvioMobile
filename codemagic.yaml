@@ -27,6 +27,14 @@ workflows:
         script: |
           set -euo pipefail
           bash ./scripts/prepare-ios-dependencies.sh
+      - name: Preparar configuração local do Gradle
+        script: |
+          set -euo pipefail
+          # Gradle validates the optional input when its path is configured.
+          # Do not overwrite a local.properties supplied by the build environment.
+          if [ ! -f local.properties ]; then
+            touch local.properties
+          fi
       - name: Compilar e empacotar IPA
         script: |
           set -euo pipefail
