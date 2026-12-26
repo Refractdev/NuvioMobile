@@ -10,6 +10,13 @@ workflows:
         IOS_CONFIGURATION: Release
         NUVIO_GRADLE_JVMARGS: "-Xmx4608M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M"
         NUVIO_KOTLIN_NATIVE_JVMARGS: "-Xmx4608M"
+    pre_clone_scripts:
+      - name: Selecionar submódulo necessário para iOS
+        script: |
+          set -euo pipefail
+          # The repository contains an orphan Android gitlink without a URL.
+          # Only MPVKit is needed by the iOS build and has a configured URL.
+          git config --global --replace-all submodule.active MPVKit
     scripts:
       - name: Verificar Xcode
         script: |
