@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.isIos
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
@@ -1025,6 +1027,28 @@ private fun rememberEpisodeHorizontalCardMetrics(maxWidthDp: Float): EpisodeHori
     val userCornerRadius = posterCardStyle.cornerRadiusDp.dp
     return remember(maxWidthDp, userCornerRadius) {
         when {
+            isIos && maxWidthDp < 600f -> EpisodeHorizontalCardMetrics(
+                rowHorizontalPadding = 0.dp,
+                rowVerticalPadding = 0.dp,
+                itemSpacing = 12.dp,
+                cardWidth = 238.dp,
+                cardHeight = 260.dp,
+                cornerRadius = userCornerRadius,
+                contentPadding = 12.dp,
+                contentBottomPadding = 12.dp,
+                titleTextSize = 17.sp,
+                titleLineHeight = 21.sp,
+                bodyTextSize = 14.sp,
+                bodyLineHeight = 18.sp,
+                overviewMaxLines = 3,
+                metaTextSize = 13.sp,
+                badgeTextSize = 11.sp,
+                badgeRadius = 5.dp,
+                badgeHorizontalPadding = 7.dp,
+                badgeVerticalPadding = 3.dp,
+                imdbLogoWidth = 22.dp,
+                imdbLogoHeight = 11.dp,
+            )
             maxWidthDp >= 1300f -> EpisodeHorizontalCardMetrics(
                 rowHorizontalPadding = 0.dp,
                 rowVerticalPadding = 0.dp,

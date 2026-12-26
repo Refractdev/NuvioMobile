@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.isIos
+
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -1097,7 +1099,7 @@ fun MetaDetailsScreen(
                     } else {
                         metaScreenSettingsUiState
                     }
-                    val sectionGroups = configuredMetaSectionGroups(sectionSettings) { key ->
+                    val configuredGroups = configuredMetaSectionGroups(sectionSettings) { key ->
                         metaSectionHasContent(
                             key = key,
                             meta = meta,
@@ -1113,6 +1115,25 @@ fun MetaDetailsScreen(
                             commentsError = commentsError,
                         )
                     }
+                    // The iPhone layout follows the Apple TV content hierarchy.
+                    // Keep grouped tabs and each section's existing callbacks intact.
+                    val sectionGroups = if (isIos && !useTabletLayout && !sectionSettings.tabLayout) {
+                        val order = listOf(
+                            MetaScreenSectionKey.ACTIONS,
+                            MetaScreenSectionKey.OVERVIEW,
+                            MetaScreenSectionKey.EPISODES,
+                            MetaScreenSectionKey.TRAILERS,
+                            MetaScreenSectionKey.MORE_LIKE_THIS,
+                            MetaScreenSectionKey.CAST,
+                            MetaScreenSectionKey.PRODUCTION,
+                            MetaScreenSectionKey.DETAILS,
+                            MetaScreenSectionKey.COLLECTION,
+                            MetaScreenSectionKey.COMMENTS,
+                        )
+                        configuredGroups.sortedBy { group ->
+                            order.indexOf(group.sections.first().key).let { if (it < 0) order.size else it }
+                        }
+                    } else configuredGroups
                     val episodeSectionIndex = sectionGroups.indexOfFirst { group ->
                         group.sections.any { it.key == MetaScreenSectionKey.EPISODES }
                     }

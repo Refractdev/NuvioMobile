@@ -1,10 +1,14 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.isIos
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -15,6 +19,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.RoundedCornerShape
+import coil3.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,8 +53,41 @@ internal fun LazyListScope.discoverContent(
     onPosterClick: ((MetaPreview) -> Unit)? = null,
     onPosterLongClick: ((MetaPreview) -> Unit)? = null,
 ) {
-    item {
-        DiscoverSectionHeader(modifier = Modifier.padding(horizontal = 16.dp))
+    if (isIos && state.selectedGenre == null && state.genreOptions.isNotEmpty()) {
+        val genreRows = state.genreOptions.chunked(3)
+        items(genreRows.size) { rowIndex ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                genreRows[rowIndex].forEach { genre ->
+                    val artwork = state.items.firstOrNull { item ->
+                        item.genres.any { it.equals(genre, ignoreCase = true) } && !item.poster.isNullOrBlank()
+                    }?.poster
+                    Box(
+                        modifier = Modifier.weight(1f).height(150.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable { onGenreSelected(genre) },
+                    ) {
+                        if (artwork != null) {
+                            AsyncImage(model = artwork, contentDescription = null,
+                                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+                        }
+                        Box(modifier = Modifier.matchParentSize().background(
+                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))
+                        ))
+                        Text(text = genre, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
+                            color = Color.White, style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold, maxLines = 2)
+                    }
+                }
+                repeat(3 - genreRows[rowIndex].size) { Box(Modifier.weight(1f)) }
+            }
+        }
+    }
+    if (!isIos) {
+        item { DiscoverSectionHeader(modifier = Modifier.padding(horizontal = 16.dp)) }
     }
     item {
         DiscoverFilterRow(

@@ -1548,7 +1548,7 @@ struct NativeNavContentView: View {
             }
         }
         .tint(Color(uiColor: iconStore.accentColor))
-        .tabBarMinimizeBehavior(.automatic)
+        .tabBarMinimizeBehavior(.never)
     }
 
     @ViewBuilder
