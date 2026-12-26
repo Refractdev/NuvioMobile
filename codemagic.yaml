@@ -26,10 +26,10 @@ workflows:
       - name: Preparar dependências iOS
         script: |
           set -euo pipefail
-          ./scripts/prepare-ios-dependencies.sh
+          bash ./scripts/prepare-ios-dependencies.sh
       - name: Compilar e empacotar IPA
         script: |
           set -euo pipefail
-          ./scripts/build-ios-ipa.sh
+          bash ./scripts/build-ios-ipa.sh
     artifacts:
       - build/ios-ipa/*.ipa
