@@ -1,0 +1,22 @@
+name: iOS Swift preflight
+
+on:
+  push:
+    branches: [ios-apple-tv-ui]
+    paths:
+      - '.github/workflows/ios-swift-preflight.yml'
+      - 'scripts/check-ios-swift.sh'
+      - 'iosApp/**/*.swift'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check Swift syntax and C-string conversion
+        run: bash scripts/check-ios-swift.sh

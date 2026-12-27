@@ -27,6 +27,10 @@ workflows:
           set -euo pipefail
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
+      - name: Verificar Swift antes da compilação
+        script: |
+          set -euo pipefail
+          bash ./scripts/check-ios-swift.sh
       - name: Preparar dependências iOS
         script: |
           set -euo pipefail
