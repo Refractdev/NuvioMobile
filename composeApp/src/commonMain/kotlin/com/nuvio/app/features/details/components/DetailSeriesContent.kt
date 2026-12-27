@@ -853,7 +853,8 @@ private fun EpisodeHorizontalCard(
                 model = imageUrl,
                 contentDescription = video.title,
                 modifier = Modifier
-                    .fillMaxSize()
+                    .then(if (isIos) Modifier.fillMaxWidth().fillMaxHeight(0.68f).align(Alignment.TopCenter)
+                        else Modifier.fillMaxSize())
                     .then(if (shouldBlurArtwork) Modifier.blur(18.dp) else Modifier),
                 contentScale = ContentScale.Crop,
             )
@@ -865,10 +866,10 @@ private fun EpisodeHorizontalCard(
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        0.42f to Color.Transparent,
-                        0.56f to Color.Black.copy(alpha = 0.20f),
-                        0.70f to Color.Black.copy(alpha = 0.45f),
-                        0.84f to Color.Black.copy(alpha = 0.68f),
+                        (if (isIos) 0.35f else 0.42f) to Color.Transparent,
+                        0.56f to Color.Black.copy(alpha = if (isIos) 0.45f else 0.20f),
+                        0.70f to Color.Black.copy(alpha = if (isIos) 0.75f else 0.45f),
+                        0.84f to Color.Black.copy(alpha = if (isIos) 0.88f else 0.68f),
                         1f to Color.Black.copy(alpha = 0.92f),
                     ),
                 ),

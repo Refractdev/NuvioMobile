@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -151,12 +152,13 @@ fun HomeHeroSection(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = if (isIos) 16.dp else 0.dp)
             .homeHeroPagerGesture(
                 pagerState = pagerState,
                 itemCount = items.size,
                 coroutineScope = coroutineScope,
             )
-            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
+            .clip(if (isIos) RoundedCornerShape(20.dp) else RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
     ) {
         val layout = homeHeroLayout(
             maxWidthDp = maxWidth.value,
@@ -328,6 +330,23 @@ fun HomeHeroSection(
                                     )
                                 }
                             }
+                        }
+                    }
+
+                    if (isIos && onItemClick != null) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Box(
+                            modifier = Modifier.clip(RoundedCornerShape(50))
+                                .background(Color.White)
+                                .clickable { onItemClick?.invoke(currentItem) }
+                                .padding(horizontal = 22.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.home_view_details),
+                                color = Color.Black,
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            )
                         }
                     }
 

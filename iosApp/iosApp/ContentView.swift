@@ -960,9 +960,10 @@ private struct ReeloHomeChrome: View {
 
     var body: some View {
         HStack {
-            Text(homeTitle)
-                .font(.system(.largeTitle, design: .default).weight(.bold))
+            Text("reelo")
+                .font(.system(size: 23, weight: .black, design: .rounded))
                 .foregroundStyle(.white)
+                .accessibilityLabel("Reelo")
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 12)
             Button(action: onProfile) {

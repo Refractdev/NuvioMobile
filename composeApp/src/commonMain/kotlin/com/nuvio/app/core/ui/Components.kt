@@ -203,7 +203,8 @@ fun NuvioScreenHeader(
                     Text(
                         text = currentTitle,
                         modifier = Modifier.fillMaxWidth(),
-                        style = MaterialTheme.typography.displayLarge,
+                        style = if (isIos) MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                            else MaterialTheme.typography.displayLarge,
                         color = tokens.colors.textPrimary,
                         textAlign = TextAlign.Start,
                     )
@@ -351,6 +352,7 @@ fun NuvioInputField(
     modifier: Modifier = Modifier,
     shape: Shape = if (isIos) RoundedCornerShape(14.dp) else MaterialTheme.nuvio.shapes.compactCard,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
+    leadingContent: (@Composable (() -> Unit))? = null,
     trailingContent: (@Composable (() -> Unit))? = null,
 ) {
     val tokens = MaterialTheme.nuvio
@@ -368,6 +370,7 @@ fun NuvioInputField(
             )
         },
         textStyle = textStyle.copy(color = tokens.colors.textPrimary),
+        leadingIcon = leadingContent,
         trailingIcon = trailingContent,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = if (isIos) Color.Transparent else tokens.colors.borderFocus,

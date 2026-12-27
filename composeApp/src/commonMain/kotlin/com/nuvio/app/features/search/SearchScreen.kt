@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
@@ -54,6 +56,7 @@ import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.nuvioConsumePointerEvents
 import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
 import com.nuvio.app.core.ui.ScreenActivityEffect
+import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.addons.hasPendingEnabledManifests
@@ -68,6 +71,7 @@ import com.nuvio.app.features.home.components.posterGridColumnCountForWidth
 import com.nuvio.app.features.watched.WatchedRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
@@ -100,7 +104,9 @@ fun SearchScreen(
     scrollToTopRequests: Flow<Unit> = emptyFlow(),
 ) {
     val focusRequester = remember { FocusRequester() }
+    val discoveryScope = rememberCoroutineScope()
     var isSearchFocused by remember { mutableStateOf(false) }
+    var showDiscoveryGallery by rememberSaveable { mutableStateOf(true) }
 
     ScreenActivityEffect(listState) { screenActive ->
         if (!screenActive) {
@@ -133,6 +139,9 @@ fun SearchScreen(
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
     val networkStatusUiState by NetworkStatusRepository.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
+    PlatformBackHandler(enabled = isIos && query.isBlank() && !showDiscoveryGallery) {
+        showDiscoveryGallery = true
+    }
     var lastRequestedQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var observedOfflineState by remember { mutableStateOf(false) }
     val discoverInFocus by remember(query, listState) {
@@ -275,6 +284,12 @@ fun SearchScreen(
                             onValueChange = { query = it },
                             placeholder = stringResource(Res.string.compose_search_placeholder),
                             textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content),
+                            leadingContent = if (isIos) {
+                                {
+                                    Icon(Icons.Rounded.Search, contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            } else null,
                             shape = RoundedCornerShape(NuvioTokens.Radius.xl),
                             modifier = Modifier
                                 .focusRequester(focusRequester)
@@ -309,6 +324,41 @@ fun SearchScreen(
                     )
                 }
             }
+            if (isIos && showDiscoveryGallery &&
+                (discoverUiState.catalogOptions.isNotEmpty() || discoverUiState.genreOptions.isNotEmpty())) {
+                discoveryShowcase(
+                    state = discoverUiState,
+                    onCatalogSelected = { key ->
+                        if (key == discoverUiState.selectedCatalogKey) {
+                            SearchRepository.selectDiscoverGenre(null)
+                        }
+                        SearchRepository.selectDiscoverCatalog(key)
+                        showDiscoveryGallery = false
+                        discoveryScope.launch { listState.scrollToItem(0) }
+                    },
+                    onGenreSelected = { genre ->
+                        SearchRepository.selectDiscoverGenre(genre)
+                        showDiscoveryGallery = false
+                        discoveryScope.launch { listState.scrollToItem(0) }
+                    },
+                    onBrowse = {
+                        showDiscoveryGallery = false
+                        discoveryScope.launch { listState.scrollToItem(0) }
+                    },
+                )
+            } else {
+                if (isIos && !showDiscoveryGallery) {
+                    item(key = "discovery_gallery_back") {
+                        Text(
+                            text = "‹ " + stringResource(Res.string.compose_search_discover_title),
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable { showDiscoveryGallery = true }
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                }
                 discoverContent(
                     state = discoverUiState,
                     isSourceLoading = addonManifestsLoading,
@@ -333,6 +383,7 @@ fun SearchScreen(
                     onPosterClick = onPosterClick,
                     onPosterLongClick = onPosterLongClick,
                 )
+            }
             } else {
                 val normalizedQuery = query.trim()
                 val isWaitingForSearch = normalizedQuery.isNotBlank() && lastRequestedQuery != normalizedQuery

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.isIos
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
@@ -87,8 +89,8 @@ private fun SettingsCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = tokens.colors.surface,
-        shape = tokens.shapes.card,
-        border = BorderStroke(
+        shape = if (isIos && !isTablet) RoundedCornerShape(16.dp) else tokens.shapes.card,
+        border = if (isIos && !isTablet) null else BorderStroke(
             tokens.borders.hairline,
             tokens.colors.borderSubtle,
         ),
@@ -310,8 +312,8 @@ internal fun SettingsNavigationRow(
     onClick: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val iconSize = if (isTablet) 42.dp else 36.dp
-    val verticalPadding = if (isTablet) 16.dp else 14.dp
+    val iconSize = if (isTablet) 42.dp else if (isIos) 32.dp else 36.dp
+    val verticalPadding = if (isTablet) 16.dp else if (isIos) 12.dp else 14.dp
     val horizontalPadding = if (isTablet) 20.dp else 16.dp
 
     Row(
@@ -333,7 +335,8 @@ internal fun SettingsNavigationRow(
             if (icon != null || iconPainter != null) {
                 Surface(
                     modifier = Modifier.size(iconSize),
-                    color = tokens.colors.accent.copy(alpha = tokens.opacity.pressed),
+                    color = if (isIos && !isTablet) tokens.colors.textPrimary.copy(alpha = 0.08f)
+                        else tokens.colors.accent.copy(alpha = tokens.opacity.pressed),
                     shape = tokens.shapes.compactCard,
                 ) {
                     Row(
@@ -352,7 +355,7 @@ internal fun SettingsNavigationRow(
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = tokens.colors.accent,
+                                tint = if (isIos && !isTablet) tokens.colors.textPrimary else tokens.colors.accent,
                             )
                         }
                     }
@@ -364,7 +367,7 @@ internal fun SettingsNavigationRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = tokens.colors.textPrimary,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = if (isIos && !isTablet) FontWeight.SemiBold else FontWeight.Medium,
                 )
                 if (!description.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(2.dp))
@@ -377,7 +380,12 @@ internal fun SettingsNavigationRow(
                 }
             }
         }
-        trailingContent?.invoke(this)
+        if (trailingContent != null) {
+            trailingContent.invoke(this)
+        } else if (isIos && !isTablet) {
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
+                tint = tokens.colors.textMuted, modifier = Modifier.size(20.dp))
+        }
     }
 }
 

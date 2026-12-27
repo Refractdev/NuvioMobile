@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +28,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.RoundedCornerShape
 import coil3.compose.AsyncImage
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.network.NetworkCondition
@@ -38,6 +41,79 @@ import com.nuvio.app.features.home.components.PosterGridSkeletonRow
 import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
+
+private data class DiscoveryTile(
+    val label: String,
+    val artwork: String?,
+    val catalogKey: String? = null,
+    val genre: String? = null,
+)
+
+internal fun LazyListScope.discoveryShowcase(
+    state: DiscoverUiState,
+    onCatalogSelected: (String) -> Unit,
+    onGenreSelected: (String) -> Unit,
+    onBrowse: () -> Unit,
+) {
+    // Use only artwork from the currently loaded catalog. Other catalogs use
+    // a neutral surface until selected, so the tile never promises a title
+    // that belongs to a different source.
+    val genres = state.genreOptions.map { genre ->
+        DiscoveryTile(
+            label = genre,
+            artwork = state.items.firstOrNull { item ->
+                item.genres.any { it.equals(genre, ignoreCase = true) } && !item.poster.isNullOrBlank()
+            }?.poster,
+            genre = genre,
+        )
+    }
+    val catalogs = state.catalogOptions.map { catalog ->
+        DiscoveryTile(
+            label = catalog.catalogName,
+            artwork = if (catalog.key == state.selectedCatalogKey) state.items.firstOrNull()?.poster else null,
+            catalogKey = catalog.key,
+        )
+    }
+    val rows = (genres + catalogs).chunked(3)
+    items(rows.size) { rowIndex ->
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            rows[rowIndex].forEach { tile ->
+                Box(
+                    modifier = Modifier.weight(1f).aspectRatio(0.68f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF27272A))
+                        .clickable {
+                            tile.genre?.let(onGenreSelected)
+                            tile.catalogKey?.let(onCatalogSelected)
+                        },
+                ) {
+                    if (tile.artwork != null) {
+                        AsyncImage(model = tile.artwork, contentDescription = null,
+                            modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    }
+                    Box(modifier = Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f)))
+                    ))
+                    Text(tile.label, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
+                        color = Color.White, style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            repeat(3 - rows[rowIndex].size) { Box(Modifier.weight(1f)) }
+        }
+    }
+    item {
+        Text(
+            text = stringResource(Res.string.compose_search_discover_title) + " ›",
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onBrowse).padding(horizontal = 16.dp, vertical = 18.dp),
+            color = MaterialTheme.colorScheme.onBackground,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        )
+    }
+}
 
 internal fun LazyListScope.discoverContent(
     state: DiscoverUiState,
@@ -53,39 +129,6 @@ internal fun LazyListScope.discoverContent(
     onPosterClick: ((MetaPreview) -> Unit)? = null,
     onPosterLongClick: ((MetaPreview) -> Unit)? = null,
 ) {
-    if (isIos && state.selectedGenre == null && state.genreOptions.isNotEmpty()) {
-        val genreRows = state.genreOptions.chunked(3)
-        items(genreRows.size) { rowIndex ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                genreRows[rowIndex].forEach { genre ->
-                    val artwork = state.items.firstOrNull { item ->
-                        item.genres.any { it.equals(genre, ignoreCase = true) } && !item.poster.isNullOrBlank()
-                    }?.poster
-                    Box(
-                        modifier = Modifier.weight(1f).height(150.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable { onGenreSelected(genre) },
-                    ) {
-                        if (artwork != null) {
-                            AsyncImage(model = artwork, contentDescription = null,
-                                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-                        }
-                        Box(modifier = Modifier.matchParentSize().background(
-                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))
-                        ))
-                        Text(text = genre, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
-                            color = Color.White, style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold, maxLines = 2)
-                    }
-                }
-                repeat(3 - genreRows[rowIndex].size) { Box(Modifier.weight(1f)) }
-            }
-        }
-    }
     if (!isIos) {
         item { DiscoverSectionHeader(modifier = Modifier.padding(horizontal = 16.dp)) }
     }
