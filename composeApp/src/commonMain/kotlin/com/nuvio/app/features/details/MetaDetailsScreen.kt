@@ -1115,9 +1115,10 @@ fun MetaDetailsScreen(
                             commentsError = commentsError,
                         )
                     }
-                    // The iPhone layout follows the Apple TV content hierarchy.
-                    // Keep grouped tabs and each section's existing callbacks intact.
-                    val sectionGroups = if (isIos && !useTabletLayout && !sectionSettings.tabLayout) {
+                    // Reorder only the untouched default. A customised section
+                    // order belongs to the user and must remain authoritative.
+                    val usesDefaultSectionOrder = isDefaultMetaSectionOrder(sectionSettings.items)
+                    val sectionGroups = if (isIos && !useTabletLayout && !sectionSettings.tabLayout && usesDefaultSectionOrder) {
                         val order = listOf(
                             MetaScreenSectionKey.ACTIONS,
                             MetaScreenSectionKey.OVERVIEW,

@@ -304,7 +304,7 @@ fun SearchScreen(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             } else null,
-                            shape = RoundedCornerShape(NuvioTokens.Radius.xl),
+                            shape = if (isIos) RoundedCornerShape(50) else RoundedCornerShape(NuvioTokens.Radius.xl),
                             modifier = Modifier
                                 .focusRequester(focusRequester)
                                 .onFocusChanged { isSearchFocused = it.isFocused },

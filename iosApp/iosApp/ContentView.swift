@@ -895,6 +895,7 @@ struct TabContentView: View {
     let usesTabletFloatingTabBar: Bool
     @ObservedObject var coordinator: TabNavigationCoordinator
     @ObservedObject var appCoordinator: AppNavigationCoordinator
+    @State private var keyboardIsVisible = false
 
     var body: some View {
         NavigationStack(
@@ -934,12 +935,18 @@ struct TabContentView: View {
         // stack. Applying it here keeps the authentication/profile gate truly
         // full-screen on iOS 26, where a modifier on TabView itself is ignored.
         .toolbar(
-            usesNativeTabBar && appCoordinator.isMainContentVisible &&
+            usesNativeTabBar && !keyboardIsVisible && appCoordinator.isMainContentVisible &&
                 (coordinator.path.isEmpty || coordinator.path.last?.route is DetailRoute)
                 ? Visibility.visible
                 : Visibility.hidden,
             for: .tabBar
         )
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardIsVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardIsVisible = false
+        }
         .overlay(alignment: .top) {
             if tab == .home && coordinator.path.isEmpty {
                 ReeloHomeChrome(

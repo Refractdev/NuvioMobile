@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.isIos
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,6 +46,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
@@ -123,7 +125,8 @@ fun DetailHero(
                         .fillMaxSize()
                         .then(if (cinematicBackground) Modifier.featherArtwork() else Modifier),
                 ) {
-                    val imageUrl = meta.background ?: meta.poster
+                    val imageUrl = if (isIos && !isTablet) meta.poster ?: meta.background
+                        else meta.background ?: meta.poster
                     if (imageUrl != null) {
                         val backdropFocus = rememberBackdropFocusState(imageUrl)
                         AsyncImage(
@@ -253,7 +256,7 @@ fun DetailHero(
                         .fillMaxWidth()
                         .padding(horizontal = if (isTablet) 32.dp else 18.dp)
                         .padding(bottom = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = if (isIos && !isTablet) Alignment.Start else Alignment.CenterHorizontally,
                 ) {
                     if (logoUrl != null && !logoLoadError) {
                         AsyncImage(
@@ -263,7 +266,7 @@ fun DetailHero(
                                 .fillMaxWidth(if (isTablet) 0.56f else 0.6f)
                                 .widthIn(max = contentMaxWidth)
                                 .height(if (isTablet) 72.dp else 80.dp),
-                            alignment = Alignment.Center,
+                            alignment = if (isIos && !isTablet) Alignment.CenterStart else Alignment.Center,
                             contentScale = ContentScale.Fit,
                             onError = { logoLoadError = true },
                         )
@@ -271,9 +274,13 @@ fun DetailHero(
                         Text(
                             text = meta.name,
                             modifier = Modifier.fillMaxWidth(),
-                            style = if (isTablet) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayLarge,
+                            style = when {
+                                isIos && !isTablet -> MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                                isTablet -> MaterialTheme.typography.displaySmall
+                                else -> MaterialTheme.typography.displayLarge
+                            },
                             color = MaterialTheme.colorScheme.onBackground,
-                            textAlign = TextAlign.Center,
+                            textAlign = if (isIos && !isTablet) TextAlign.Start else TextAlign.Center,
                         )
                     }
 
@@ -283,7 +290,7 @@ fun DetailHero(
                             text = meta.genres.take(3).joinToString(" \u2022 "),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
+                            textAlign = if (isIos && !isTablet) TextAlign.Start else TextAlign.Center,
                         )
                     }
                 }

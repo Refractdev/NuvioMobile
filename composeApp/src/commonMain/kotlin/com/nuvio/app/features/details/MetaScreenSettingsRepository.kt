@@ -40,6 +40,9 @@ data class MetaScreenSectionItem(
     val tabGroup: Int? = null,
 )
 
+internal fun isDefaultMetaSectionOrder(items: List<MetaScreenSectionItem>): Boolean =
+    items.map { it.key } == MetaScreenSectionKey.entries
+
 data class MetaScreenSettingsUiState(
     val items: List<MetaScreenSectionItem> = emptyList(),
     val backgroundMode: MetaScreenBackgroundMode = MetaScreenBackgroundMode.Normal,
