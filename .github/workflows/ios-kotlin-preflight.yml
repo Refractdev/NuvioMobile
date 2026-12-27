@@ -1,0 +1,43 @@
+name: iOS Kotlin preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-apple-tv-ui]
+    paths:
+      - '.github/workflows/ios-kotlin-preflight.yml'
+      - 'composeApp/src/commonMain/**'
+      - 'composeApp/src/iosMain/**'
+      - 'composeApp/src/iosFull/**'
+      - 'composeApp/build.gradle.kts'
+      - 'scripts/prepare-ios-dependencies.sh'
+      - 'scripts/prepare-ios-config.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-kotlin-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      NUVIO_IOS_DISTRIBUTION: full
+      GRADLE_OPTS: '"-Dorg.gradle.jvmargs=-Xmx4608M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M" -Dorg.gradle.project.kotlin.native.jvmArgs=-Xmx4608M'
+      KOTLIN_DAEMON_JVMARGS: -Xmx2048M
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Prepare iOS configuration and native dependencies
+        run: |
+          bash scripts/prepare-ios-config.sh
+          bash scripts/prepare-ios-dependencies.sh
+      - name: Compile iOS Kotlin sources
+        run: ./gradlew :composeApp:compileKotlinIosArm64

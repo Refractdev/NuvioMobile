@@ -61,6 +61,7 @@ import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.addons.hasPendingEnabledManifests
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
+import com.nuvio.app.features.home.HomeRepository
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
 import com.nuvio.app.features.home.components.HomeCatalogRowSection
@@ -68,6 +69,7 @@ import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import com.nuvio.app.features.home.components.homeSectionHorizontalPaddingForWidth
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.posterGridColumnCountForWidth
+import com.nuvio.app.features.home.components.PosterGridRow
 import com.nuvio.app.features.watched.WatchedRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -92,6 +94,8 @@ import nuvio.composeapp.generated.resources.compose_search_empty_no_search_catal
 import nuvio.composeapp.generated.resources.compose_search_placeholder
 import nuvio.composeapp.generated.resources.compose_search_recent_searches
 import nuvio.composeapp.generated.resources.compose_search_remove_recent_search
+import nuvio.composeapp.generated.resources.search_local_genre_note
+import nuvio.composeapp.generated.resources.discover_empty_no_results_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -107,6 +111,7 @@ fun SearchScreen(
     val discoveryScope = rememberCoroutineScope()
     var isSearchFocused by remember { mutableStateOf(false) }
     var showDiscoveryGallery by rememberSaveable { mutableStateOf(true) }
+    var selectedLocalGenre by rememberSaveable { mutableStateOf<String?>(null) }
 
     ScreenActivityEffect(listState) { screenActive ->
         if (!screenActive) {
@@ -130,6 +135,14 @@ fun SearchScreen(
     val addonsUiState by AddonRepository.uiState.collectAsStateWithLifecycle()
     val uiState by SearchRepository.uiState.collectAsStateWithLifecycle()
     val discoverUiState by SearchRepository.discoverUiState.collectAsStateWithLifecycle()
+    val homeUiState by HomeRepository.uiState.collectAsStateWithLifecycle()
+    val discoveryItems = remember(homeUiState.heroItems, homeUiState.sections, discoverUiState.items) {
+        homeUiState.heroItems + homeUiState.sections.flatMap { it.items } + discoverUiState.items
+    }
+    val localGenres = remember(discoveryItems) { localGenreTiles(discoveryItems) }
+    val selectedGenreItems = remember(discoveryItems, selectedLocalGenre) {
+        selectedLocalGenre?.let { localGenreItems(discoveryItems, it) }.orEmpty()
+    }
     val homeCatalogSettingsUiState by remember {
         HomeCatalogSettingsRepository.snapshot()
         HomeCatalogSettingsRepository.uiState
@@ -140,6 +153,7 @@ fun SearchScreen(
     val networkStatusUiState by NetworkStatusRepository.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     PlatformBackHandler(enabled = isIos && query.isBlank() && !showDiscoveryGallery) {
+        selectedLocalGenre = null
         showDiscoveryGallery = true
     }
     var lastRequestedQuery by rememberSaveable { mutableStateOf<String?>(null) }
@@ -325,10 +339,12 @@ fun SearchScreen(
                 }
             }
             if (isIos && showDiscoveryGallery &&
-                (discoverUiState.catalogOptions.isNotEmpty() || discoverUiState.genreOptions.isNotEmpty())) {
+                (discoverUiState.catalogOptions.isNotEmpty() || localGenres.isNotEmpty())) {
                 discoveryShowcase(
                     state = discoverUiState,
+                    localGenres = localGenres,
                     onCatalogSelected = { key ->
+                        selectedLocalGenre = null
                         if (key == discoverUiState.selectedCatalogKey) {
                             SearchRepository.selectDiscoverGenre(null)
                         }
@@ -337,11 +353,26 @@ fun SearchScreen(
                         discoveryScope.launch { listState.scrollToItem(0) }
                     },
                     onGenreSelected = { genre ->
+                        selectedLocalGenre = null
                         SearchRepository.selectDiscoverGenre(genre)
                         showDiscoveryGallery = false
                         discoveryScope.launch { listState.scrollToItem(0) }
                     },
+                    onLocalGenreSelected = { genre ->
+                        val availableGenre = discoverUiState.genreOptions.firstOrNull {
+                            sameDiscoveryGenre(it, genre)
+                        }
+                        if (availableGenre != null) {
+                            selectedLocalGenre = null
+                            SearchRepository.selectDiscoverGenre(availableGenre)
+                        } else {
+                            selectedLocalGenre = genre
+                        }
+                        showDiscoveryGallery = false
+                        discoveryScope.launch { listState.scrollToItem(0) }
+                    },
                     onBrowse = {
+                        selectedLocalGenre = null
                         showDiscoveryGallery = false
                         discoveryScope.launch { listState.scrollToItem(0) }
                     },
@@ -352,14 +383,48 @@ fun SearchScreen(
                         Text(
                             text = "‹ " + stringResource(Res.string.compose_search_discover_title),
                             modifier = Modifier.fillMaxWidth()
-                                .clickable { showDiscoveryGallery = true }
+                                .clickable {
+                                    selectedLocalGenre = null
+                                    showDiscoveryGallery = true
+                                }
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                             color = MaterialTheme.colorScheme.onBackground,
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
                 }
-                discoverContent(
+                val localGenre = selectedLocalGenre
+                if (isIos && localGenre != null) {
+                    val matches = selectedGenreItems
+                    item(key = "local_genre_heading") {
+                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            Text(discoveryGenreLabel(localGenre), style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground)
+                            Text(stringResource(Res.string.search_local_genre_note),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (matches.isEmpty()) {
+                        item(key = "local_genre_empty") {
+                            Text(stringResource(Res.string.discover_empty_no_results_title),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    items((matches.size + discoverColumns - 1) / discoverColumns) { row ->
+                        val start = row * discoverColumns
+                        PosterGridRow(
+                            items = matches.subList(start, minOf(start + discoverColumns, matches.size)),
+                            columns = discoverColumns,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            watchedKeys = watchedUiState.watchedKeys,
+                            fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                            onPosterClick = onPosterClick,
+                            onPosterLongClick = onPosterLongClick,
+                        )
+                    }
+                } else discoverContent(
                     state = discoverUiState,
                     isSourceLoading = addonManifestsLoading,
                     columns = discoverColumns,

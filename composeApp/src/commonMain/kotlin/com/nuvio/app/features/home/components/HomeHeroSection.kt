@@ -152,13 +152,12 @@ fun HomeHeroSection(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = if (isIos) 16.dp else 0.dp)
             .homeHeroPagerGesture(
                 pagerState = pagerState,
                 itemCount = items.size,
                 coroutineScope = coroutineScope,
             )
-            .clip(if (isIos) RoundedCornerShape(20.dp) else RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
+            .clip(if (isIos) RoundedCornerShape(0.dp) else RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
     ) {
         val layout = homeHeroLayout(
             maxWidthDp = maxWidth.value,
@@ -235,7 +234,9 @@ fun HomeHeroSection(
                 ) {
                     visiblePages.forEach { layer ->
                         key(layer.itemIndex) {
-                            val layerImageUrl = items[layer.itemIndex].banner ?: items[layer.itemIndex].poster
+                            val layerImageUrl = if (isIos && !layout.isTablet) {
+                                items[layer.itemIndex].poster ?: items[layer.itemIndex].banner
+                            } else items[layer.itemIndex].banner ?: items[layer.itemIndex].poster
                             val backdropFocus = rememberBackdropFocusState(layerImageUrl)
                             AsyncImage(
                                 model = layerImageUrl,
@@ -304,7 +305,7 @@ fun HomeHeroSection(
                             },
                         )
                         .padding(vertical = layout.contentVerticalPadding),
-                    horizontalAlignment = if (layout.isTablet) Alignment.Start else Alignment.CenterHorizontally,
+                    horizontalAlignment = if (layout.isTablet || isIos) Alignment.Start else Alignment.CenterHorizontally,
                 ) {
                     Box(
                         modifier = Modifier
@@ -353,6 +354,7 @@ fun HomeHeroSection(
                     if (items.size > 1) {
                         Spacer(modifier = Modifier.height(if (layout.isTablet) 14.dp else 12.dp))
                         Row(
+                            modifier = if (isIos && !layout.isTablet) Modifier.align(Alignment.CenterHorizontally) else Modifier,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -447,7 +449,7 @@ private fun HeroContentBlock(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        horizontalAlignment = if (layout.isTablet) Alignment.Start else Alignment.CenterHorizontally,
+        horizontalAlignment = if (layout.isTablet || isIos) Alignment.Start else Alignment.CenterHorizontally,
     ) {
         if (logoUrl != null && !logoLoadError) {
             AsyncImage(
@@ -456,7 +458,7 @@ private fun HeroContentBlock(
                 modifier = Modifier
                     .fillMaxWidth(layout.logoWidthFraction)
                     .aspectRatio(2.6f),
-                alignment = if (layout.isTablet) Alignment.CenterStart else Alignment.Center,
+                alignment = if (layout.isTablet || isIos) Alignment.CenterStart else Alignment.Center,
                 contentScale = ContentScale.Fit,
                 onError = { logoLoadError = true },
             )
@@ -471,7 +473,7 @@ private fun HeroContentBlock(
                 },
                 color = MaterialTheme.colorScheme.onBackground,
                 fontWeight = FontWeight.Black,
-                textAlign = if (layout.isTablet) TextAlign.Start else TextAlign.Center,
+                textAlign = if (layout.isTablet || isIos) TextAlign.Start else TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

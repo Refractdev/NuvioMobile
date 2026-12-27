@@ -47,22 +47,29 @@ private data class DiscoveryTile(
     val artwork: String?,
     val catalogKey: String? = null,
     val genre: String? = null,
+    val localGenre: Boolean = false,
 )
 
 internal fun LazyListScope.discoveryShowcase(
     state: DiscoverUiState,
+    localGenres: List<LocalGenreTile>,
     onCatalogSelected: (String) -> Unit,
     onGenreSelected: (String) -> Unit,
+    onLocalGenreSelected: (String) -> Unit,
     onBrowse: () -> Unit,
 ) {
     // Use only artwork from the currently loaded catalog. Other catalogs use
     // a neutral surface until selected, so the tile never promises a title
     // that belongs to a different source.
-    val genres = state.genreOptions.map { genre ->
+    val genres = localGenres.map { genre ->
+        DiscoveryTile(label = genre.name, artwork = genre.artwork, genre = genre.name, localGenre = true)
+    } + state.genreOptions.filterNot { candidate ->
+        localGenres.any { sameDiscoveryGenre(it.name, candidate) }
+    }.map { genre ->
         DiscoveryTile(
             label = genre,
             artwork = state.items.firstOrNull { item ->
-                item.genres.any { it.equals(genre, ignoreCase = true) } && !item.poster.isNullOrBlank()
+                item.genres.any { sameDiscoveryGenre(it, genre) } && !item.poster.isNullOrBlank()
             }?.poster,
             genre = genre,
         )
@@ -74,7 +81,17 @@ internal fun LazyListScope.discoveryShowcase(
             catalogKey = catalog.key,
         )
     }
-    val rows = (genres + catalogs).chunked(3)
+    val rows = (if (genres.isNotEmpty()) genres else catalogs).chunked(2)
+    if (genres.isNotEmpty()) {
+        item {
+            Text(
+                text = stringResource(Res.string.discover_all_genres),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+    }
     items(rows.size) { rowIndex ->
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
@@ -82,11 +99,13 @@ internal fun LazyListScope.discoveryShowcase(
         ) {
             rows[rowIndex].forEach { tile ->
                 Box(
-                    modifier = Modifier.weight(1f).aspectRatio(0.68f)
+                    modifier = Modifier.weight(1f).aspectRatio(1.55f)
                         .clip(RoundedCornerShape(14.dp))
                         .background(Color(0xFF27272A))
                         .clickable {
-                            tile.genre?.let(onGenreSelected)
+                            tile.genre?.let { genre ->
+                                if (tile.localGenre) onLocalGenreSelected(genre) else onGenreSelected(genre)
+                            }
                             tile.catalogKey?.let(onCatalogSelected)
                         },
                 ) {
@@ -97,12 +116,13 @@ internal fun LazyListScope.discoveryShowcase(
                     Box(modifier = Modifier.fillMaxSize().background(
                         Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f)))
                     ))
-                    Text(tile.label, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
+                    Text(if (tile.genre != null) discoveryGenreLabel(tile.label) else tile.label,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
                         color = Color.White, style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
-            repeat(3 - rows[rowIndex].size) { Box(Modifier.weight(1f)) }
+            repeat(2 - rows[rowIndex].size) { Box(Modifier.weight(1f)) }
         }
     }
     item {
@@ -113,6 +133,20 @@ internal fun LazyListScope.discoveryShowcase(
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
         )
     }
+}
+
+@Composable
+internal fun discoveryGenreLabel(name: String): String = when (name.trim().lowercase()) {
+    "action" -> stringResource(Res.string.collections_editor_tmdb_genre_action)
+    "adventure" -> stringResource(Res.string.collections_editor_tmdb_genre_adventure)
+    "animation" -> stringResource(Res.string.collections_editor_tmdb_genre_animation)
+    "comedy" -> stringResource(Res.string.collections_editor_tmdb_genre_comedy)
+    "horror" -> stringResource(Res.string.collections_editor_tmdb_genre_horror)
+    "science fiction", "science-fiction", "sci-fi", "sci fi" -> stringResource(Res.string.collections_editor_tmdb_genre_scifi)
+    "drama" -> stringResource(Res.string.collections_editor_tmdb_genre_drama)
+    "crime" -> stringResource(Res.string.collections_editor_tmdb_genre_crime)
+    "reality" -> stringResource(Res.string.collections_editor_tmdb_genre_reality)
+    else -> name
 }
 
 internal fun LazyListScope.discoverContent(

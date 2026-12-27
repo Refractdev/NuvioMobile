@@ -58,17 +58,21 @@ internal fun HomeHeroMetaRows(
     if (isIos && !isTablet) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            release?.let {
+                HeroMetaText(text = it)
+                HeroMetaDot()
+            }
+            item.imdbRating?.trim()?.toDoubleOrNull()?.takeIf { showImdbRating && it > 0.0 }?.let {
+                HeroMetaText(text = "★ ${formatOneDecimal(it)}")
+                HeroMetaDot()
+            }
             HeroMetaText(text = typeLabel)
             genre?.let {
                 HeroMetaDot()
                 HeroMetaText(text = it, modifier = Modifier.weight(1f, fill = false))
-            }
-            release?.let {
-                HeroMetaDot()
-                HeroMetaText(text = it)
             }
         }
         return
