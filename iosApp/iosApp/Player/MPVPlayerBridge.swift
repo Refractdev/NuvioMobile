@@ -1436,7 +1436,11 @@ final class MPVPlayerViewController: UIViewController {
 
     private func command(_ command: String, args: [String?] = [], checkForErrors: Bool = true) {
         guard mpv != nil else { return }
-        var cargs = makeCArgs(command, args).map { $0.flatMap { UnsafePointer<CChar>(strdup($0)) } }
+        var cargs = makeCArgs(command, args).map { argument in
+            argument.flatMap { value in
+                value.withCString { pointer in UnsafePointer<CChar>(strdup(pointer)) }
+            }
+        }
         defer { for ptr in cargs where ptr != nil { free(UnsafeMutablePointer(mutating: ptr!)) } }
         let ret = mpv_command(mpv, &cargs)
         if checkForErrors { checkError(ret) }

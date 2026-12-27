@@ -23,10 +23,17 @@ start = source.index('        let strings = [encoder, decoder, joiner, tokens, p
 end_marker = '        guard strings.allSatisfy({ $0 != nil }) else { return nil }'
 end = source.index(end_marker, start) + len(end_marker)
 snippet = source[start:end]
+player_source = Path("iosApp/iosApp/Player/MPVPlayerBridge.swift").read_text()
+player_start = player_source.index('        var cargs = makeCArgs(command, args).map { argument in')
+player_end = player_source.index('        defer { for ptr in cargs', player_start)
+player_snippet = player_source[player_start:player_end]
 Path(sys.argv[1]).write_text(
     'import Foundation\n'
     'func check(encoder: String, decoder: String, joiner: String, tokens: String, provider: String) -> Bool? {\n'
     + snippet + '\n    return true\n}\n'
+    'func makeCArgs(_ command: String, _ args: [String?]) -> [String?] { [command] + args + [nil] }\n'
+    'func checkPlayer(command: String, args: [String?]) -> [UnsafePointer<CChar>?] {\n'
+    + player_snippet + '\n    return cargs\n}\n'
 )
 PY
 xcrun swiftc -typecheck "${probe}"
