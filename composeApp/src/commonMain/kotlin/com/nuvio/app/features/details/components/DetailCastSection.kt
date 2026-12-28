@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.isIos
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -184,7 +185,7 @@ private fun CastItem(
             ),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = if (isIos) 2 else 1,
             overflow = TextOverflow.Ellipsis,
         )
         if (!person.role.isNullOrBlank()) {
@@ -196,7 +197,7 @@ private fun CastItem(
                 ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = if (isIos) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }

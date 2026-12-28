@@ -57,6 +57,7 @@ import com.nuvio.app.core.ui.nuvioConsumePointerEvents
 import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.core.ui.PlatformBackHandler
+import com.nuvio.app.core.ui.platformPhysicalTopInset
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.addons.hasPendingEnabledManifests
@@ -134,6 +135,9 @@ fun SearchScreen(
 
     val addonsUiState by AddonRepository.uiState.collectAsStateWithLifecycle()
     val uiState by SearchRepository.uiState.collectAsStateWithLifecycle()
+    val searchResults = remember(uiState.sections) {
+        uiState.sections.flatMap { it.items }.distinctBy { it.type.lowercase() to it.id }
+    }
     val discoverUiState by SearchRepository.discoverUiState.collectAsStateWithLifecycle()
     val homeUiState by HomeRepository.uiState.collectAsStateWithLifecycle()
     val discoveryItems = remember(homeUiState.heroItems, homeUiState.sections, discoverUiState.items) {
@@ -273,6 +277,7 @@ fun SearchScreen(
 
         NuvioScreen(
             horizontalPadding = 0.dp,
+            topPadding = if (isIos) 0.dp else null,
             listState = listState,
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -289,6 +294,7 @@ fun SearchScreen(
                 ) {
                     NuvioScreenHeader(
                         title = headerTitle,
+                        topPadding = if (isIos) platformPhysicalTopInset() else null,
                         modifier = Modifier.padding(horizontal = 16.dp),
                     )
                     androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(6.dp))
@@ -329,7 +335,7 @@ fun SearchScreen(
         }
 
         if (query.isBlank()) {
-            if (isSearchFocused && recentSearches.isNotEmpty()) {
+            if ((isSearchFocused || (isIos && showDiscoveryGallery)) && recentSearches.isNotEmpty()) {
                 item(key = "recent_searches") {
                     SearchRecentSection(
                         recentSearches = recentSearches,
@@ -461,7 +467,8 @@ fun SearchScreen(
                         }
                     }
 
-                    (uiState.isLoading || addonManifestsLoading) && uiState.sections.isEmpty() -> {
+                    (uiState.isLoading || addonManifestsLoading) &&
+                        (uiState.sections.isEmpty() || (isIos && searchResults.isEmpty())) -> {
                         items(2) {
                             HomeSkeletonRow(
                                 horizontalPadding = homeSectionPadding,
@@ -469,7 +476,7 @@ fun SearchScreen(
                         }
                     }
 
-                    uiState.sections.isEmpty() -> {
+                    uiState.sections.isEmpty() || (isIos && searchResults.isEmpty()) -> {
                         item {
                             SearchEmptyStateCard(
                                 reason = uiState.emptyStateReason,
@@ -495,19 +502,34 @@ fun SearchScreen(
                     }
 
                     else -> {
-                        items(
-                            items = uiState.sections.withDuplicateSafeLazyKeys { section -> section.key },
-                            key = { section -> section.lazyKey },
-                        ) { keyedSection ->
-                            val section = keyedSection.value
-                            HomeCatalogRowSection(
-                                section = section,
-                                modifier = Modifier.padding(bottom = 12.dp),
-                                watchedKeys = watchedUiState.watchedKeys,
-                                fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
-                                onPosterClick = onPosterClick,
-                                onPosterLongClick = onPosterLongClick,
-                            )
+                        if (isIos) {
+                            items((searchResults.size + discoverColumns - 1) / discoverColumns) { row ->
+                                val start = row * discoverColumns
+                                PosterGridRow(
+                                    items = searchResults.subList(start, minOf(start + discoverColumns, searchResults.size)),
+                                    columns = discoverColumns,
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    watchedKeys = watchedUiState.watchedKeys,
+                                    fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                                    onPosterClick = onPosterClick,
+                                    onPosterLongClick = onPosterLongClick,
+                                )
+                            }
+                        } else {
+                            items(
+                                items = uiState.sections.withDuplicateSafeLazyKeys { section -> section.key },
+                                key = { section -> section.lazyKey },
+                            ) { keyedSection ->
+                                val section = keyedSection.value
+                                HomeCatalogRowSection(
+                                    section = section,
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    watchedKeys = watchedUiState.watchedKeys,
+                                    fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                                    onPosterClick = onPosterClick,
+                                    onPosterLongClick = onPosterLongClick,
+                                )
+                            }
                         }
                         if (uiState.isLoading) {
                             item(key = "search_loading_more") {

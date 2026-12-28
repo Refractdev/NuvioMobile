@@ -85,7 +85,7 @@ internal fun LazyListScope.discoveryShowcase(
     if (genres.isNotEmpty()) {
         item {
             Text(
-                text = stringResource(Res.string.discover_all_genres),
+                text = stringResource(Res.string.search_genres_title),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onBackground,

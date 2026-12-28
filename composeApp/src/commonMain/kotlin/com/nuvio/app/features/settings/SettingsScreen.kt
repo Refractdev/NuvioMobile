@@ -94,6 +94,7 @@ import com.nuvio.app.navigation.LocalUseNativeNavigation
 import com.nuvio.app.features.party.PartyRepository
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.isIos
+import com.nuvio.app.core.ui.platformPhysicalTopInset
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_root
 import kotlinx.coroutines.delay
@@ -617,6 +618,7 @@ private fun MobileSettingsScreen(
         val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
         NuvioScreen(
             modifier = Modifier.nestedScroll(rootSearchRevealConnection),
+            topPadding = if (isIos && showInternalHeader) 0.dp else null,
             listState = listState,
             onReorder = ::moveSettingsListRow,
         ) {
@@ -625,6 +627,7 @@ private fun MobileSettingsScreen(
                     val previousPage = page.previousPage()
                     NuvioScreenHeader(
                         title = stringResource(page.titleRes),
+                        topPadding = if (isIos) platformPhysicalTopInset() else null,
                         onBack = previousPage?.let { { onNavigateBack() } },
                     )
                 }

@@ -496,6 +496,7 @@
     <string name="compose_search_clear">Limpar pesquisa</string>
     <string name="compose_search_discover_title">Descobrir</string>
     <string name="search_local_genre_note">Títulos dos teus catálogos carregados</string>
+    <string name="search_genres_title">Géneros</string>
     <string name="compose_search_empty_failed_message">As extensões instaladas não devolveram resultados de pesquisa válidos.</string>
     <string name="compose_search_empty_failed_title">A pesquisa falhou</string>
     <string name="compose_search_empty_no_active_addons_message">Ativa ou adiciona uma extensão antes de pesquisar.</string>

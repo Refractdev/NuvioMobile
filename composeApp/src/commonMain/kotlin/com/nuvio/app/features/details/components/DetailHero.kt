@@ -62,6 +62,7 @@ import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.verticalBarWidth
+import com.nuvio.app.core.ui.NuvioTokens
 
 @Composable
 fun DetailHero(
@@ -275,7 +276,11 @@ fun DetailHero(
                             text = meta.name,
                             modifier = Modifier.fillMaxWidth(),
                             style = when {
-                                isIos && !isTablet -> MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                                isIos && !isTablet -> MaterialTheme.typography.displayLarge.copy(
+                                    fontSize = NuvioTokens.Type.displaySm,
+                                    lineHeight = NuvioTokens.LineHeight.displaySm,
+                                    fontWeight = FontWeight.Bold,
+                                )
                                 isTablet -> MaterialTheme.typography.displaySmall
                                 else -> MaterialTheme.typography.displayLarge
                             },

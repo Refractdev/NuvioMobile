@@ -203,7 +203,11 @@ fun NuvioScreenHeader(
                     Text(
                         text = currentTitle,
                         modifier = Modifier.fillMaxWidth(),
-                        style = if (isIos) MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
+                        style = if (isIos) MaterialTheme.typography.displayLarge.copy(
+                            fontSize = NuvioTokens.Type.displaySm,
+                            lineHeight = NuvioTokens.LineHeight.displaySm,
+                            fontWeight = FontWeight.Bold,
+                        )
                             else MaterialTheme.typography.displayLarge,
                         color = tokens.colors.textPrimary,
                         textAlign = TextAlign.Start,

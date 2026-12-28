@@ -1,6 +1,7 @@
 package com.nuvio.app.features.library
 
 import com.nuvio.app.isIos
+import com.nuvio.app.core.ui.platformPhysicalTopInset
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -321,6 +322,7 @@ fun LibraryScreen(
         NuvioScreen(
             modifier = Modifier.fillMaxSize(),
             horizontalPadding = 0.dp,
+            topPadding = if (isIos) 0.dp else null,
             listState = listState,
         ) {
             stickyHeader {
@@ -341,6 +343,7 @@ fun LibraryScreen(
                             .padding(LocalVerticalBarPadding.current),
                     ) {
                         NuvioScreenHeader(
+                            topPadding = if (isIos) platformPhysicalTopInset() else null,
                             title = if (sourceMode != LibraryViewMode.Saved) {
                                 stringResource(Res.string.library_title)
                             } else {

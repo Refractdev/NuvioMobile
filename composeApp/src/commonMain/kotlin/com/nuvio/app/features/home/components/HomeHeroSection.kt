@@ -416,7 +416,7 @@ fun HomeHeroReservedSpace(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
+            .clip(if (isIos) RoundedCornerShape(0.dp) else RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
     ) {
         val layout = homeHeroLayout(
             maxWidthDp = maxWidth.value,
@@ -550,7 +550,9 @@ private fun mobileHeroHeight(
     val viewportRatio = if (isIos) IOS_MOBILE_HERO_VIEWPORT_RATIO else MOBILE_HERO_VIEWPORT_RATIO
     val viewportDrivenHeight = viewportHeightDp?.let { (it * viewportRatio).dp }
     val widthFallbackHeight = (maxWidthDp * 1.16f).dp
-    val baseHeight = if (mobileBelowSectionHeightHintDp == null) {
+    val baseHeight = if (isIos) {
+        viewportDrivenHeight ?: widthFallbackHeight
+    } else if (mobileBelowSectionHeightHintDp == null) {
         viewportDrivenHeight?.coerceAtMost(widthFallbackHeight) ?: widthFallbackHeight
     } else {
         viewportDrivenHeight ?: widthFallbackHeight
